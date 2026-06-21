@@ -1,0 +1,186 @@
+/* ============================================================================
+   Base — reset, typography defaults, motion-gate hidden states, focus rings.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* ScrollSmoother / our computed scroll owns this */
+  background: var(--paper);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--paper);
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
+  line-height: var(--lh-display);
+}
+
+/* Hard corners everywhere. */
+* {
+  border-radius: var(--radius);
+}
+
+/* ---- Monospace "spec sheet" voice --------------------------------------- */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  font-feature-settings: 'tnum' 1;
+}
+
+.mono--sm {
+  font-size: var(--fs-mono-sm);
+}
+
+/* ---- Focus rings (accent, visible, AA against paper & panel) ------------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  transform: translateY(-120%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-offset: -3px;
+}
+
+/* ============================================================================
+   MOTION GATE
+   These initial-hidden states only apply when html.motion is set (motion is
+   allowed). Reduced-motion users never get .motion, so content is visible
+   immediately — no FOUC. GSAP animates these to their resting state.
+   ========================================================================== */
+
+html.motion [data-reveal] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Hero headline is revealed by SplitText in full motion; hide until then. */
+html.motion .hero__headline,
+html.motion .hero__eyebrow,
+html.motion .hero__sub,
+html.motion .hero__scrollcue {
+  opacity: 0;
+}
+
+/* Reveal helper variants (transform/opacity ONLY — never clip-path). */
+html.motion [data-reveal='up'] {
+  transform: translateY(40px);
+}
+html.motion [data-reveal='rise'] {
+  transform: translateY(18px);
+}
+
+/* The accent rule that wipes before section titles (scaleX, not clip-path). */
+html.motion .rule-wipe {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Section titles reveal after the rule wipe (sequenced in JS); hide until then. */
+html.motion .section-head__title {
+  opacity: 0;
+}
+
+/* When motion is OFF, the preloader is removed from the flow entirely. */
+html:not(.motion) #preloader {
+  display: none;
+}
+
+/* Utility */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

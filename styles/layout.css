@@ -1,0 +1,888 @@
+/* ============================================================================
+   Layout — the visible column grid, nav, filter bar, hero, gallery, lightbox,
+   preloader, marquee, studio & contact. Swiss-modernist, hard corners.
+   ========================================================================== */
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---- The visible full-height column grid (blueprint baseline) ------------ */
+#grid-lines {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grid);
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+#grid-lines .grid-lines__inner {
+  width: 100%;
+  max-width: var(--maxw);
+  height: 100%;
+  padding-inline: var(--margin);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+#grid-lines span {
+  height: 100%;
+  border-left: 1px solid var(--rule);
+}
+#grid-lines span:last-child {
+  border-right: 1px solid var(--rule);
+}
+
+/* ============================================================================
+   NAV — fixed monospace utility bar (outside #smooth-wrapper)
+   ========================================================================== */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  height: var(--nav-h);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.nav__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter);
+}
+.nav__brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.nav__brand b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 2rem);
+}
+.nav__links {
+  display: flex;
+  gap: clamp(0.8rem, 1.8vw, 1.8rem);
+}
+.nav__link {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  padding: 0.2rem 0;
+}
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.nav__link:hover::after,
+.nav__link:focus-visible::after {
+  transform: scaleX(1);
+}
+.nav__live {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  color: var(--concrete);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav__live b {
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .nav__live {
+    display: none;
+  }
+}
+
+/* ---- Magnetic button (accent) ------------------------------------------- */
+.magnetic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.4rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  will-change: transform;
+}
+.magnetic__label {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ============================================================================
+   FILTER BAR — fixed (outside #smooth-wrapper), stays reachable
+   ========================================================================== */
+.filterbar {
+  position: fixed;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  z-index: var(--z-filterbar);
+  height: var(--filterbar-h);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-130%);
+  transition: transform var(--dur) var(--ease-out);
+}
+.filterbar.is-visible {
+  transform: translateY(0);
+}
+.filterbar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gutter);
+}
+.filters {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar {
+  display: none;
+}
+.filter {
+  padding: 0.4rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.filter[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.viewtoggle {
+  display: flex;
+  border: 1px solid var(--rule);
+}
+.viewtoggle__btn {
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+}
+.viewtoggle__btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ============================================================================
+   HERO — point-cloud canvas + static featured-image fallback
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding-top: calc(var(--nav-h) + var(--space-md));
+  padding-bottom: var(--space-lg);
+  overflow: clip;
+}
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.96) contrast(1.02);
+}
+/* When the point cloud is live, soften the photo to a faint plate behind it. */
+.hero.is-webgl .hero__fallback {
+  opacity: 0.06;
+}
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 30%, transparent) 0%,
+    transparent 28%,
+    transparent 60%,
+    color-mix(in srgb, var(--paper) 72%, transparent) 100%
+  );
+  pointer-events: none;
+}
+.hero__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+.hero__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: var(--space-md);
+  color: var(--ink);
+}
+.hero__headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-mega);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+  text-transform: uppercase;
+}
+.hero__headline-line {
+  display: block;
+  overflow: hidden;
+}
+.hero__sub {
+  margin-top: var(--space-md);
+  max-width: 46ch;
+  color: var(--ink);
+  font-size: var(--fs-lede);
+  line-height: 1.25;
+}
+.hero__scrollcue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: var(--space-md);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+}
+.hero__scrollcue .bar {
+  display: inline-block;
+  width: 46px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+/* ============================================================================
+   MARQUEE
+   ========================================================================== */
+.marquee {
+  position: relative;
+  border-block: 1px solid var(--rule);
+  background: var(--panel);
+  overflow: hidden;
+  padding-block: 0.7rem;
+}
+.marquee__track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+}
+.marquee__item {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 2.6vw, 2.2rem);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  padding-inline: 1.2rem;
+}
+.marquee__item .dot {
+  color: var(--accent);
+  padding-inline: 1.2rem;
+}
+
+/* ============================================================================
+   INDEX / GALLERY
+   ========================================================================== */
+.section-head {
+  padding-top: var(--space-section);
+  padding-bottom: var(--space-lg);
+}
+.section-head__rule {
+  height: 3px;
+  background: var(--accent);
+  margin-bottom: var(--space-md);
+}
+.section-head__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gutter);
+  flex-wrap: wrap;
+}
+.section-head__title {
+  font-size: var(--fs-h1);
+  text-transform: uppercase;
+}
+.section-head__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--concrete);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--space-lg);
+  padding-bottom: var(--space-section);
+}
+
+.piece {
+  grid-column: span 6;
+  position: relative;
+}
+.piece--plate {
+  grid-column: 1 / -1;
+}
+.piece__link {
+  display: block;
+  position: relative;
+}
+.piece__media {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  aspect-ratio: 4 / 3;
+}
+.piece--plate .piece__media {
+  aspect-ratio: 16 / 7;
+}
+.piece__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.001);
+  transition: transform var(--dur) var(--ease-out),
+    filter var(--dur) var(--ease-out);
+  filter: saturate(0.98);
+}
+.piece__link:hover .piece__img,
+.piece__link:focus-visible .piece__img {
+  transform: scale(1.045);
+  filter: saturate(1.06) contrast(1.03);
+}
+
+/* ---- Cursor-tracking blueprint crosshair (image stays visible) -----------
+   --cx/--cy (percentages) are set by gallery.ts on pointer move; they default
+   to the centre so the crosshair is centred for keyboard focus. */
+.piece__hover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.piece__link:hover .piece__hover,
+.piece__link:focus-visible .piece__hover {
+  opacity: 1;
+}
+
+/* Horizontal + vertical guide lines that track the pointer and draw in. */
+.piece__xline,
+.piece__yline {
+  position: absolute;
+  background: var(--accent);
+  transition: transform var(--dur) var(--ease-expo);
+}
+.piece__xline {
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  top: var(--cy, 50%);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+}
+.piece__yline {
+  top: 0;
+  height: 100%;
+  width: 1.5px;
+  left: var(--cx, 50%);
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: center top;
+}
+.piece__link:hover .piece__xline,
+.piece__link:focus-visible .piece__xline {
+  transform: translateY(-50%) scaleX(1);
+}
+.piece__link:hover .piece__yline,
+.piece__link:focus-visible .piece__yline {
+  transform: translateX(-50%) scaleY(1);
+}
+
+/* Registration target at the intersection. */
+.piece__target {
+  position: absolute;
+  top: var(--cy, 50%);
+  left: var(--cx, 50%);
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--accent);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.piece__link:hover .piece__target,
+.piece__link:focus-visible .piece__target {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Live coordinate readout, fixed bottom-left (never clipped by the edge). */
+.piece__readout {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 0.4rem 0.7rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  font-feature-settings: 'tnum' 1;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.piece__readout::before {
+  content: '↗ ';
+}
+.piece__link:hover .piece__readout,
+.piece__link:focus-visible .piece__readout {
+  opacity: 1;
+  transform: translateY(0);
+}
+.piece__index {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-num);
+  line-height: 1;
+  color: var(--accent);
+  mix-blend-mode: multiply;
+  padding: 0.1em 0.15em;
+  pointer-events: none;
+}
+
+/* Caption = spec table */
+.piece__caption {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem var(--gutter);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--rule);
+  margin-top: var(--space-sm);
+}
+.piece__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+  line-height: 1.05;
+  grid-column: 1;
+}
+.piece__num {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--concrete);
+  text-align: right;
+}
+.spec {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 1rem;
+}
+.spec__row {
+  display: contents;
+}
+.spec__k {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--concrete);
+}
+.spec__v {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---- List / catalogue view ---------------------------------------------- */
+.catalogue-row {
+  display: none; /* shown only in list view */
+  width: 100%;
+  text-align: left;
+}
+.index--list .catalogue-row {
+  display: grid;
+}
+.index--list .gallery {
+  display: block;
+  border-top: 1px solid var(--rule-strong);
+}
+.index--list .piece {
+  grid-column: auto;
+}
+.index--list .catalogue-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr 1fr 6rem 8rem;
+  gap: var(--gutter);
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+/* Hiding the grid button removes its media/index children from layout AND the
+   tab order, so list view exposes only the catalogue-row button per work. */
+.index--list .piece__link,
+.index--list .piece__caption {
+  display: none;
+}
+.catalogue-row__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--accent);
+}
+.catalogue-row__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+}
+.catalogue-row__cell {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--concrete);
+}
+.catalogue-row:hover .catalogue-row__title {
+  color: var(--accent);
+}
+@media (max-width: 720px) {
+  .index--list .catalogue-row {
+    grid-template-columns: 2.5rem 1fr 4rem;
+  }
+  .index--list .catalogue-row__cell--engine,
+  .index--list .catalogue-row__cell--cat {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   STUDIO statement
+   ========================================================================== */
+.studio {
+  padding-bottom: var(--space-section);
+}
+.studio__statement {
+  grid-column: 1 / span 9;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  letter-spacing: var(--track-tight);
+}
+.studio__statement b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.studio__notes {
+  grid-column: 11 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.studio__note .spec__k {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.studio__note p {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* ============================================================================
+   CONTACT / footer
+   ========================================================================== */
+.contact {
+  background: var(--ink);
+  color: var(--paper);
+  padding-block: var(--space-section);
+}
+.contact .section-head__title,
+.contact .studio__statement {
+  color: var(--paper);
+}
+.contact__big {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h1);
+  text-transform: uppercase;
+  line-height: var(--lh-tight);
+}
+.contact__big a {
+  /* Paper text on the ink footer (16:1) keeps the CTA readable; the accent
+     lives in the underline so the blueprint blue still reads as the link. */
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.contact__row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(244, 241, 234, 0.2);
+}
+.contact__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.6);
+}
+
+/* ============================================================================
+   LIGHTBOX
+   ========================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+}
+.lightbox.is-open .lightbox__backdrop {
+  opacity: 1;
+}
+.lightbox__dialog {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 360px);
+  gap: 0;
+  width: min(1200px, 100%);
+  max-height: 88vh;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+}
+.lightbox__figure {
+  margin: 0;
+  background: var(--panel);
+  overflow: hidden;
+  display: flex;
+}
+.lightbox__img {
+  width: 100%;
+  height: 100%;
+  max-height: 88vh;
+  object-fit: cover;
+}
+.lightbox__panel {
+  padding: clamp(1.2rem, 2vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border-left: 1px solid var(--rule);
+  overflow-y: auto;
+}
+.lightbox__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-num);
+  line-height: 1;
+  color: var(--accent);
+}
+.lightbox__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+}
+.lightbox__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(0, -100%);
+  padding: 0.5rem 0.9rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .lightbox__dialog {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .lightbox__img {
+    max-height: 60vh;
+  }
+  .lightbox__panel {
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* ============================================================================
+   PRELOADER
+   ========================================================================== */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  background: var(--paper);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--margin);
+  overflow: hidden;
+}
+.preloader__grid {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--rule) 0,
+    var(--rule) 1px,
+    transparent 1px,
+    transparent calc(100% / 12)
+  );
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.preloader__meta {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gutter);
+}
+.preloader__brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  text-transform: uppercase;
+  letter-spacing: var(--track-tight);
+}
+.preloader__count {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(3rem, 12vw, 9rem);
+  line-height: 0.9;
+  color: var(--accent);
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ============================================================================
+   RESPONSIVE — tablet & mobile
+   ========================================================================== */
+@media (max-width: 1024px) {
+  :root {
+    --cols: 8;
+  }
+  .piece {
+    grid-column: span 4;
+  }
+  .studio__statement {
+    grid-column: 1 / span 8;
+  }
+  .studio__notes {
+    grid-column: 1 / span 8;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--space-md);
+  }
+}
+
+@media (max-width: 800px) {
+  :root {
+    --cols: 4;
+  }
+  /* Mobile simplification: single-column gallery. */
+  .gallery {
+    row-gap: var(--space-md);
+  }
+  .piece,
+  .piece--plate {
+    grid-column: 1 / -1;
+  }
+  .piece__media {
+    aspect-ratio: 4 / 3;
+  }
+  #grid-lines {
+    display: none; /* declutter on small screens */
+  }
+  .hero__sub {
+    font-size: var(--fs-body);
+  }
+}
